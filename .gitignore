@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+.streamlit/secrets.toml
+node_modules/
+生成文件/
+基础所需文件/
+所有文件/
+公开演示数据/
+tmp/
