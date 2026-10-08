@@ -34,8 +34,10 @@ def require_public_demo_login() -> None:
     if not st.user.is_logged_in:
         st.title("行业 ESG 与碳目标助手 · 公开演示")
         st.caption("本演示仅含虚构数据。登录后可体验资料检索、披露检查、问答和报告预览。")
-        st.button("使用已配置的账户登录", icon=":material/login:", on_click=st.login)
+        if st.button("使用已配置的账户登录", icon=":material/login:"):
+            st.login("google")
         st.stop()
     with st.sidebar:
         st.caption(f"已登录：{getattr(st.user, 'name', '') or getattr(st.user, 'email', '访客')}")
-        st.button("退出登录", icon=":material/logout:", on_click=st.logout)
+        if st.button("退出登录", icon=":material/logout:"):
+            st.logout()
