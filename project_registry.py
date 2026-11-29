@@ -198,7 +198,7 @@ def invalidate_data_caches() -> None:
     try:
         from user_workspace import load_confirmed_records
         from calculation_engine import load_confirmed_calculations
-        from enterprise_profile import load_confirmed_profile_values, load_profile_records
+        from profile_repository import load_confirmed_profile_values, load_profile_records
         from knowledge_index import load_confirmed_knowledge
         for function in (load_confirmed_records, load_confirmed_calculations, load_profile_records, load_confirmed_profile_values, load_confirmed_knowledge):
             function.clear()

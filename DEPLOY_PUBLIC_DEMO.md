@@ -6,7 +6,8 @@
 - 公开版使用独立的 `公开演示数据/` 目录，启动时只写入虚构的制造业测试资料。
 - 公开版关闭资料上传、资料取消、企业档案编辑、项目新建与项目切换，避免不同访客的数据在共享环境中混合或留存。
 - 上传上限已配置为 10MB；虽然公开版关闭上传，限制仍保留，便于未来改造成受控账号版。
-- 访问使用 OIDC 登录。未配置部署 Secrets 时，公开入口会停止运行而不会降级为无保护访问。
+- 公开演示无需登录，只使用虚构示例；真实资料请使用独立的本地或私有版。
+- 报告文字仅在访客会话内暂存，Word 和 ZIP 在独立临时目录中生成后清理。
 
 ## Streamlit Community Cloud 部署步骤
 
@@ -15,9 +16,8 @@
    - Repository：你的 GitHub 仓库
    - Main file path：`public_demo_app.py`
    - Python version：3.12
-3. 在 Google Cloud Console 创建 OAuth Web Client，并把以下地址填入 Authorized redirect URIs：
-   `https://你的应用域名.streamlit.app/oauth2callback`
-4. 在 Streamlit Community Cloud 的 App settings → Secrets 中填写 `.streamlit/secrets.example.toml` 的真实值。
+3. 此公开入口不需要 Google OAuth 或部署 Secrets。
+4. 确认入口为 `public_demo_app.py`，不要使用本地或企业私有入口。
 5. 部署后，先用虚构示例检查登录、数据中心、问答、报告预览和 Word 下载，再分享链接。
 
 ## 公开作品集页面建议

@@ -13,7 +13,10 @@ import pandas as pd
 
 from calculation_engine import load_confirmed_calculations
 from user_workspace import clean_text, load_confirmed_records
-from enterprise_profile import load_profile_records
+# Use the same stable storage module as the Streamlit enterprise-profile page.
+# Importing the root module directly creates a second cached function instance
+# when the page is embedded, leaving the report workflow with stale values.
+from profile_repository import load_profile_records
 
 
 KNOWLEDGE_COLUMNS = [

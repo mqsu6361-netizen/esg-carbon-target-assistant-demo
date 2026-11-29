@@ -25,17 +25,17 @@ with st.container(border=True):
 
 st.subheader("推荐使用顺序")
 steps = [
-    ("1", "项目设置", "新建项目并选择行业模板。不同项目的数据相互隔离；只有铝/有色金属模板已配置可追溯的 Scope 1/2 示例核算。", "app_pages/project_settings.py", "设置项目", ":material/tune:"),
-    ("2", "资料入库", "上传 ESG 报告、温室气体报告、发票/台账、企业介绍等资料；检查系统提取的候选信息，再逐条或一键确认。", "app_pages/data_ingest.py", "开始资料入库", ":material/upload_file:"),
-    ("3", "数据中心", "统一查看当前项目的入库文件、指标、企业档案字段、ESG 数据完整度与待补资料。", "app_pages/data_catalog.py", "查看数据中心", ":material/inventory_2:"),
-    ("4", "工作台、自由提问与报告", "基于当前项目已确认数据进行核算、问答和可追溯报告生成；报告预览满意后再下载 Word 草稿。", "app.py", "进入工作台", ":material/dashboard:"),
+    ("1", "项目设置", "新建项目并选择行业模板。不同项目的数据相互隔离；只有铝/有色金属模板已配置可追溯的 Scope 1/2 示例核算。", "项目设置", ":material/tune:"),
+    ("2", "资料入库", "上传 ESG 报告、温室气体报告、发票/台账、企业介绍等资料；检查系统提取的候选信息，再逐条或一键确认。", "资料入库", ":material/upload_file:"),
+    ("3", "数据中心", "统一查看当前项目的入库文件、指标、企业档案字段、ESG 数据完整度与待补资料。", "数据中心", ":material/inventory_2:"),
+    ("4", "工作台、自由提问与报告", "基于当前项目已确认数据进行核算、问答和可追溯报告生成；报告预览满意后再下载 Word 草稿。", "工作台、自由提问", ":material/dashboard:"),
 ]
-for number, title, description, target, label, icon in steps:
+for number, title, description, destination, icon in steps:
     with st.container(border=True):
         step_col, content_col, action_col = st.columns([0.12, 0.68, 0.20], vertical_alignment="center")
         step_col.markdown(f"### {number}")
         content_col.markdown(f"**{title}**  \\n+{description}")
-        action_col.page_link(target, label=label, icon=icon, width="stretch")
+        action_col.caption(f"请从顶部进入“{destination}”", help=icon)
 
 st.subheader("不同资料应该放在哪里")
 st.dataframe(

@@ -9,8 +9,28 @@ import streamlit as st
 
 
 BASE_DIR = Path(__file__).resolve().parent
-PUBLIC_DEMO_MODE = os.getenv("ESG_APP_MODE", "local").strip().lower() == "public_demo"
-GENERATED_DIR = BASE_DIR / ("公开演示数据" if PUBLIC_DEMO_MODE else "生成文件")
+APP_MODE = os.getenv("ESG_APP_MODE", "local").strip().lower()
+PUBLIC_DEMO_MODE = APP_MODE == "public_demo"
+
+
+def _workspace_dir() -> Path:
+    """Return the storage root for the explicitly selected deployment mode.
+
+    A private production instance is deliberately single-tenant: deployment
+    configuration fixes one tenant ID before this module is imported. This
+    prevents different customers from sharing a local data directory.
+    """
+    if PUBLIC_DEMO_MODE:
+        return BASE_DIR / "公开演示数据"
+    if APP_MODE == "private_production":
+        tenant_id = os.getenv("ESG_TENANT_ID", "").strip()
+        if not re.fullmatch(r"[a-z0-9][a-z0-9-]{2,62}", tenant_id):
+            raise RuntimeError("私有部署缺少有效的 ESG_TENANT_ID，应用已停止以保护数据。")
+        return BASE_DIR / "私有生产数据" / tenant_id
+    return BASE_DIR / "生成文件"
+
+
+GENERATED_DIR = _workspace_dir()
 UPLOAD_OUTPUT_DIR = GENERATED_DIR / "上传抽取"
 CUSTOM_REPORT_OUTPUT_DIR = GENERATED_DIR / "自定义报告"
 
@@ -54,7 +74,7 @@ def list_uploaded_sources() -> pd.DataFrame:
     path = UPLOAD_OUTPUT_DIR / "confirmed_extraction_records.csv"
     columns = [
         "source_file_hash", "source_file_name", "record_count", "last_confirmed_at",
-        "original_pdf_path",
+        "original_pdf_path", "source_version", "original_file_status",
     ]
     if not path.exists():
         return pd.DataFrame(columns=columns)
@@ -73,6 +93,10 @@ def list_uploaded_sources() -> pd.DataFrame:
         records.groupby(["source_file_hash", "source_file_name", "original_pdf_path"], dropna=False)
         .agg(record_count=("candidate_id", "size"), last_confirmed_at=("confirmed_at", "max"))
         .reset_index()
+    )
+    summary["source_version"] = summary["source_file_hash"].map(lambda value: f"SHA-256 {clean_text(value)[:8]}")
+    summary["original_file_status"] = summary["original_pdf_path"].map(
+        lambda value: "已保留" if clean_text(value) and Path(clean_text(value)).is_file() else "记录保留，原文件缺失"
     )
     return summary.reindex(columns=columns).sort_values("last_confirmed_at", ascending=False)
 

@@ -84,4 +84,7 @@ else:
             hide_index=True,
             width="stretch",
         )
-        st.page_link("app_pages/data_ingest.py", label="前往资料入库补充资料", icon=":material/upload_file:")
+        # The app uses ``st.navigation`` for its top-level pages.  Keeping the
+        # guidance as text avoids the page registry error that can occur when a
+        # path-based ``page_link`` is rendered from an embedded page.
+        st.caption("请从顶部导航进入“资料入库”，补充并确认缺失资料。")

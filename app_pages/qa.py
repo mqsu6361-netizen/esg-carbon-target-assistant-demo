@@ -60,5 +60,8 @@ else:
                 with st.expander("查看本次答案使用的已确认资料", expanded=False):
                     st.dataframe(knowledge_preview(matched), hide_index=True, width="stretch")
                 st.caption("报告使用说明：以上资料均为已确认资料，但是否覆盖某个 ESG 披露项仍取决于数据年度、边界和口径；请在“披露清单”中检查完整度。")
-                st.page_link("app_pages/data_catalog.py", label="在数据中心查看 ESG 完整度", icon=":material/inventory_2:")
+                # See the note in data_catalog.py: top-level navigation is
+                # registered by app.py, so a stable text prompt is preferable
+                # to a path-based link from this embedded page.
+                st.caption("如需检查披露完整度，请从顶部导航进入“数据中心”。")
         st.session_state["qa_messages"].append({"role": "assistant", "content": answer, "evidence": references})

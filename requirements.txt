@@ -1,5 +1,6 @@
 streamlit[auth]>=1.64,<2.0
 pandas>=2.2,<3.0
+matplotlib>=3.9,<4.0
 openpyxl>=3.1,<4.0
 python-docx>=1.2,<2.0
 pypdf>=6.0,<7.0

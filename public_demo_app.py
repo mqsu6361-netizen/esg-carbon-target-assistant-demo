@@ -5,6 +5,7 @@ import os
 os.environ["ESG_APP_MODE"] = "public_demo"
 
 import streamlit as st
+from app_ui import apply_editorial_ui
 
 from demo_security import public_demo_notice, require_public_demo_login
 from demo_seed import initialize_public_demo_data
@@ -12,7 +13,8 @@ from project_registry import get_current_project, initialize_projects
 
 
 st.set_page_config(page_title="行业 ESG 与碳目标助手 · 公开演示", page_icon=":material/eco:", layout="wide")
-require_public_demo_login()
+apply_editorial_ui()
+st.sidebar.caption("访客演示 · 仅含虚构资料")
 initialize_projects()
 initialize_public_demo_data()
 project = get_current_project()

@@ -1,4 +1,5 @@
 from hashlib import sha256
+from pathlib import Path
 
 import streamlit as st
 
@@ -74,41 +75,46 @@ else:
         "source_file_name": "文件名",
         "record_count": "已确认记录数",
         "last_confirmed_at": "最近确认时间",
-    })[["文件名", "已确认记录数", "最近确认时间"]]
+        "source_version": "文件版本",
+        "original_file_status": "原始文件",
+    })[["文件名", "文件版本", "已确认记录数", "最近确认时间", "原始文件"]]
     st.dataframe(source_view, hide_index=True, width="stretch")
 
-    selected_source_hash = st.selectbox(
-        "选择要取消入库的文件",
-        options=uploaded_sources["source_file_hash"].tolist(),
-        format_func=lambda source_hash: (
-            f"{uploaded_sources.loc[uploaded_sources['source_file_hash'].eq(source_hash), 'source_file_name'].iloc[0]}"
-            f"（{uploaded_sources.loc[uploaded_sources['source_file_hash'].eq(source_hash), 'record_count'].iloc[0]} 条记录）"
-        ),
-        key="uploaded_source_selector",
-    )
-    selected_name = uploaded_sources.loc[
-        uploaded_sources["source_file_hash"].eq(selected_source_hash), "source_file_name"
-    ].iloc[0]
-    cancellation_acknowledged = st.checkbox(
-        f"我确认取消“{selected_name}”的入库记录及本地原始 PDF",
-        key=f"uploaded_source_cancel_ack_{selected_source_hash}",
-    )
-    st.button(
-        "取消入库",
-        key=f"uploaded_source_cancel_{selected_source_hash}",
-        icon=":material/delete_forever:",
-        type="secondary",
-        disabled=not cancellation_acknowledged,
-        help="取消后，该文件的已确认数据不会再用于问答或生成报告。",
-        on_click=cancel_uploaded_source,
-        args=(selected_source_hash,),
-    )
+    with st.expander("取消某份资料的入库（不可恢复）", icon=":material/delete_forever:"):
+        st.warning("此操作会移除该资料产生的已确认指标，并在没有其他记录引用时删除本地原始文件。问答和后续报告将不再使用这些资料。")
+        selected_source_hash = st.selectbox(
+            "选择要取消入库的文件",
+            options=uploaded_sources["source_file_hash"].tolist(),
+            format_func=lambda source_hash: (
+                f"{uploaded_sources.loc[uploaded_sources['source_file_hash'].eq(source_hash), 'source_file_name'].iloc[0]}"
+                f"（{uploaded_sources.loc[uploaded_sources['source_file_hash'].eq(source_hash), 'record_count'].iloc[0]} 条记录）"
+            ),
+            key="uploaded_source_selector",
+        )
+        selected_name = uploaded_sources.loc[
+            uploaded_sources["source_file_hash"].eq(selected_source_hash), "source_file_name"
+        ].iloc[0]
+        delete_phrase = st.text_input(
+            f"如确认，请输入“删除”以取消“{selected_name}”的入库",
+            key=f"uploaded_source_cancel_phrase_{selected_source_hash}",
+        )
+        st.button(
+            "取消入库并删除本地原始文件",
+            key=f"uploaded_source_cancel_{selected_source_hash}",
+            icon=":material/delete_forever:",
+            type="secondary",
+            disabled=delete_phrase.strip() != "删除",
+            help="取消后，该文件的已确认数据不会再用于问答或生成报告。",
+            on_click=cancel_uploaded_source,
+            args=(selected_source_hash,),
+        )
 
 st.divider()
 
 uploaded_pdf = st.file_uploader(
-    "上传资料（支持任意文件类型）",
-    max_upload_size=50,
+    "上传 ESG/碳资料（单文件最多 10MB）",
+    type=["pdf", "docx", "xlsx", "xlsm", "xls", "csv", "txt", "pptx", "png", "jpg", "jpeg", "tif", "tiff", "bmp"],
+    max_upload_size=10,
     key="upload_pdf_file",
 )
 st.session_state.setdefault("upload_extraction_result", None)
@@ -126,6 +132,15 @@ if uploaded_pdf is None:
 else:
     file_bytes = uploaded_pdf.getvalue()
     current_hash = sha256(file_bytes).hexdigest()[:16]
+    file_extension = Path(uploaded_pdf.name).suffix.lower().lstrip(".") or "未知"
+    file_size_mb = len(file_bytes) / (1024 * 1024)
+    file_info_a, file_info_b, file_info_c = st.columns(3)
+    file_info_a.metric("当前文件", uploaded_pdf.name)
+    file_info_b.metric("文件大小", f"{file_size_mb:.2f} MB")
+    file_info_c.metric("资料版本", f"SHA-256 {current_hash[:8]}")
+    if current_hash in set(uploaded_sources.get("source_file_hash", [])):
+        st.warning("该文件版本已存在于当前项目资料库。重复确认会新增相同来源的记录，请先在上方检查是否需要重新入库。")
+    st.caption(f"文件类型：{file_extension.upper()}｜文件内容仅在本机读取和保存。")
     result = st.session_state.get("upload_extraction_result")
     if (
         result is None
