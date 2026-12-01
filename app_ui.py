@@ -15,9 +15,12 @@ EDITORIAL_CSS = """
   border-bottom: 1px solid #E2E8F0;
 }
 .block-container {
-  max-width: 1480px;
-  padding-top: 2rem;
+  max-width: 1280px;
+  padding-top: 1.5rem;
   padding-bottom: 3rem;
+}
+@media (max-width: 768px) {
+  .block-container { padding-left: 1rem; padding-right: 1rem; }
 }
 h1, h2, h3 {
   color: #16243A;
@@ -25,6 +28,10 @@ h1, h2, h3 {
 }
 h1 {
   font-weight: 700;
+}
+h2, h3 { margin-top: 0.5rem; }
+[data-testid="stTabs"] button {
+  font-weight: 600;
 }
 [data-testid="stCaptionContainer"] {
   color: #64748B;

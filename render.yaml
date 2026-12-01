@@ -1,0 +1,8 @@
+services:
+  - type: web
+    name: esg-carbon-demo
+    runtime: docker
+    dockerfilePath: ./Dockerfile.public
+    plan: free
+    healthCheckPath: /_stcore/health
+    autoDeployTrigger: commit

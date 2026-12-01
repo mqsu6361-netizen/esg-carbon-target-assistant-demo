@@ -26,7 +26,7 @@
 
 ## 部署公开演示版
 
-请阅读 [DEPLOY_PUBLIC_DEMO.md](DEPLOY_PUBLIC_DEMO.md)。部署平台的入口文件必须选择 `public_demo_app.py`，此演示入口不需要登录密钥。
+请阅读 [DEPLOY_PUBLIC_DEMO.md](DEPLOY_PUBLIC_DEMO.md)。可用 `render.yaml` 在 Render 创建独立公开网址；部署入口固定为 `public_demo_app.py`，不需要登录密钥。
 
 体验路径：工作台 → 报告生成 → 选择候选报告及虚构指标 → 生成 Word → 下载报告或审批包。
 

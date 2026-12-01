@@ -1,5 +1,17 @@
 # 公开演示版部署说明
 
+## 独立网址部署：Render
+
+仓库根目录的 `render.yaml` 会从 `Dockerfile.public` 构建公开演示入口 `public_demo_app.py`。
+这不会经过 Streamlit Community Cloud 的登录页。Render 会分配一个 `*.onrender.com` 网址。
+
+1. 在 Render 登录并连接当前 GitHub 仓库 `mqsu6361-netizen/esg-carbon-target-assistant-demo`。
+2. 选择 **New → Blueprint**，选此仓库的 `main` 分支，检查服务名称 `esg-carbon-demo`、计划 `free`，然后创建。
+3. 等部署状态变为 **Live**，复制服务页显示的 `onrender.com` 地址，用无痕窗口测试「演示资料 → 数据中心 → 自由提问 → 工作台 → 报告生成 → Word/ZIP 下载」。
+4. 免费实例闲置后会休眠，首次访问可能需要等待重新启动。无需在 Render 填写任何 Google OAuth 密钥。
+
+部署包由 `.dockerignore` 排除本机资料、密钥及生成文件；公开入口只允许虚构示例。
+
 ## 公开版的安全边界
 
 - 入口文件是 `public_demo_app.py`，不是 `app.py`。
@@ -18,7 +30,7 @@
    - Python version：3.12
 3. 此公开入口不需要 Google OAuth 或部署 Secrets。
 4. 确认入口为 `public_demo_app.py`，不要使用本地或企业私有入口。
-5. 部署后，先用虚构示例检查登录、数据中心、问答、报告预览和 Word 下载，再分享链接。
+5. 部署后，先用无痕窗口检查免登录访问、数据中心、问答、报告预览和 Word 下载，再分享链接。
 
 ## 公开作品集页面建议
 
