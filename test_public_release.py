@@ -8,6 +8,11 @@ from streamlit.testing.v1 import AppTest
 def main():
     app = AppTest.from_file("public_demo_app.py", default_timeout=60).run()
     assert not app.exception, [e.message for e in app.exception]
+    app.switch_page("app_pages/builtin_cases.py").run()
+    assert not app.exception, [e.message for e in app.exception]
+    assert "使用教程与演示说明" in [item.value for item in app.header]
+    assert "项目设置" not in [item.value for item in app.header]
+    app.switch_page("app_pages/workspace.py").run()
     app.session_state["workspace_mode"] = "报告生成"
     app.run()
     assert not app.exception, [e.message for e in app.exception]

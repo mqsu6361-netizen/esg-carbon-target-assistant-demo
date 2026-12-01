@@ -7,7 +7,7 @@ os.environ["ESG_APP_MODE"] = "public_demo"
 import streamlit as st
 from app_ui import apply_editorial_ui
 
-from demo_security import public_demo_notice, require_public_demo_login
+from demo_security import public_demo_notice
 from demo_seed import initialize_public_demo_data
 from project_registry import get_current_project, initialize_projects
 
@@ -25,8 +25,7 @@ page = st.navigation(
         st.Page("app_pages/data_ingest.py", title="演示资料", icon=":material/folder_open:"),
         st.Page("app_pages/data_catalog.py", title="数据中心", icon=":material/inventory_2:"),
         st.Page("app_pages/qa.py", title="自由提问", icon=":material/forum:"),
-        st.Page("app_pages/builtin_cases.py", title="使用教程", icon=":material/menu_book:"),
-        st.Page("app_pages/project_settings.py", title="演示说明", icon=":material/info:"),
+        st.Page("app_pages/builtin_cases.py", title="使用教程与演示说明", icon=":material/menu_book:"),
     ],
     position="top",
 )

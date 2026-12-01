@@ -1,4 +1,34 @@
 import streamlit as st
+from demo_security import is_public_demo
+from project_registry import get_current_project
+
+if is_public_demo():
+    project = get_current_project()
+    st.header("使用教程与演示说明")
+    st.caption("按当前在线演示版的实际入口体验；所有资料、指标和企业信息均为虚构示例。")
+
+    st.subheader("当前演示范围")
+    with st.container(border=True):
+        st.markdown(f"**固定项目：**{project['project_name']}｜{project['industry_name']}｜报告年度 {project['report_year']}")
+        st.markdown("在线演示版可查看内置资料、检索已确认示例、检查披露完整度、进行自由提问，并预览和下载报告。演示资料页仅供查看，不提供上传、修改企业档案或切换项目。")
+        st.info("当前通用制造业模板尚未配置行业核算模型；工作台的「核算分析」会显示说明。若要体验报告，请切换到「报告生成」。")
+
+    st.subheader("按页面体验")
+    steps = [
+        ("1", "演示资料", "查看内置的虚构指标与企业档案；页面内可切换「ESG/碳指标资料」和「企业档案资料」。"),
+        ("2", "数据中心", "查看已确认示例、ESG 披露完整度和待补资料清单。"),
+        ("3", "自由提问", "对虚构的已确认资料提问，查看回答及其证据定位；此功能不调用在线 AI。"),
+        ("4", "工作台 → 报告生成", "选择报告模板和虚构指标，查看预览，生成并下载 Word 候选稿或 ZIP 审批包。"),
+    ]
+    for number, title, description in steps:
+        with st.container(border=True):
+            number_col, text_col = st.columns([0.07, 0.93], vertical_alignment="center")
+            number_col.markdown(f"### {number}")
+            text_col.markdown(f"**{title}**  \n{description}")
+
+    st.subheader("使用边界")
+    st.warning("请勿在公开演示环境输入真实企业资料、个人信息或其他敏感内容。下载的是基于虚构数据生成的内部候选稿，正式使用前仍须核对边界、证据、数据口径并完成业务审核。")
+    st.stop()
 
 st.header("使用教程")
 st.caption("了解多行业项目从资料输入到可追溯报告的完整工作流，以及当前版本适合做什么、还需要补什么。")
@@ -34,7 +64,7 @@ for number, title, description, destination, icon in steps:
     with st.container(border=True):
         step_col, content_col, action_col = st.columns([0.12, 0.68, 0.20], vertical_alignment="center")
         step_col.markdown(f"### {number}")
-        content_col.markdown(f"**{title}**  \\n+{description}")
+        content_col.markdown(f"**{title}**  \n{description}")
         action_col.caption(f"请从顶部进入“{destination}”", help=icon)
 
 st.subheader("不同资料应该放在哪里")
